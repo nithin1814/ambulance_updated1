@@ -4,6 +4,7 @@ from datetime import datetime
 import json
 import os
 
+
 class JunctionBackend:
     def __init__(self):
         self.operator_id = "OFFICER-ALEX"
@@ -146,7 +147,9 @@ class JunctionBackend:
             "logs": self.logs,
         })
 
+
 backend = JunctionBackend()
+
 
 class RequestHandler(BaseHTTPRequestHandler):
     def _send(self, status, content_type, body):
@@ -160,7 +163,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def log_message(self, format, *args):
-        pass  # Suppress noisy default HTTP logs
+        pass
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -168,19 +171,23 @@ class RequestHandler(BaseHTTPRequestHandler):
         q = parse_qs(parsed.query)
         param = lambda k, default="": q.get(k, [default])[0]
 
-        if path in ("/", "/login.html"):
-            if os.path.exists("login.html"):
-                with open("login.html", "r", encoding="utf-8") as f:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+
+        if path in ("/", "/index.html", "/login.html"):
+            file_path = os.path.join(base_dir, "index.html")
+            if os.path.exists(file_path):
+                with open(file_path, "r", encoding="utf-8") as f:
                     self._send(200, "text/html", f.read())
             else:
-                self._send(404, "text/plain", "login.html not found")
+                self._send(404, "text/plain", f"index.html not found in {base_dir}")
 
         elif path == "/portal.html":
-            if os.path.exists("portal.html"):
-                with open("portal.html", "r", encoding="utf-8") as f:
+            file_path = os.path.join(base_dir, "portal.html")
+            if os.path.exists(file_path):
+                with open(file_path, "r", encoding="utf-8") as f:
                     self._send(200, "text/html", f.read())
             else:
-                self._send(404, "text/plain", "portal.html not found")
+                self._send(404, "text/plain", f"portal.html not found in {base_dir}")
 
         elif path == "/api/login":
             ok, err = backend.login_operator(param("operatorId"), param("sector"), param("key"))
@@ -217,8 +224,9 @@ class RequestHandler(BaseHTTPRequestHandler):
         else:
             self._send(404, "text/plain", "Not Found")
 
+
 if __name__ == "__main__":
     print("==========================================================")
-    print(" MetroFlow Backend Server Running on http://localhost:8080")
+    print(" MetroFlow Backend Server Running on http://127.0.0.1:8080")
     print("==========================================================")
-    HTTPServer(("0.0.0.0", 8080), RequestHandler).serve_forever()
+    HTTPServer(("127.0.0.1", 8080), RequestHandler).serve_forever()

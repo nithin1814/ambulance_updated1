@@ -6,14 +6,14 @@
     <title>MetroFlow - Emergency Dispatch Portal Login</title>
     <style>
         :root {
-    --bg-deep: #101827;
-    --panel-bg: #192538;
-    --cyan-glow: #3695db;
-    --blue-accent: #2878c7;
-    --red-emergency: #e5484d;
-    --text-primary: #f4f6f9;
-    --text-secondary: #a4b0c0;
-}
+            --bg-deep: #101827;
+            --panel-bg: #192538;
+            --cyan-glow: #3695db;
+            --blue-accent: #2878c7;
+            --red-emergency: #e5484d;
+            --text-primary: #f4f6f9;
+            --text-secondary: #a4b0c0;
+        }
 
         * {
             box-sizing: border-box;
@@ -97,24 +97,17 @@
 
         /* Central Glassmorphism Login Container */
         .login-card {
-    position: relative;
-    z-index: 10;
-    width: 100%;
-    max-width: 420px;
-
-    background: hsl(233, 20%, 26%);
-    border-radius: 10px;
-
-    padding: 38px 34px;
-
-    border: 1px solid #2c3b50;
-
-    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
-
-    animation: fadeIn 0.5s ease-out;
-}
-            
-        
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 420px;
+            background: hsl(233, 20%, 26%);
+            border-radius: 10px;
+            padding: 38px 34px;
+            border: 1px solid #2c3b50;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            animation: fadeIn 0.5s ease-out;
+        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(20px) scale(0.95); }
@@ -163,57 +156,58 @@
             outline: none;
             transition: all 0.3s ease;
         }
-.input-group input:focus,
-.input-group select:focus {
-    border-color: #3695db;
-    box-shadow: 0 0 0 2px rgba(54,149,219,0.15);
-    background: #101c2c;
-}
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #3695db;
+            box-shadow: 0 0 0 2px rgba(54,149,219,0.15);
+            background: #101c2c;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: -12px;
+            margin-bottom: 18px;
+        }
+
+        .forgot-password a {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .forgot-password a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
 
         /* Modern Submit Button */
-       .btn-login {
-        .forgot-password {
-    text-align: right;
-    margin-top: -12px;
-    margin-bottom: 18px;
-}
+        .btn-login {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            padding: 13px;
+            margin-top: 10px;
+            background: #a24949;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
 
-.forgot-password a {
-    color: #070707d2;
-    font-size: 12px;
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.2s ease;
-}
+        .btn-login:hover {
+            background: #2066aa;
+        }
 
-.forgot-password a:hover {
-    color: hwb(0 3% 97%);
-    text-decoration: underline;
-}
-    width: 100%;
-    padding: 13px;
-    margin-top: 10px;
-
-    background: #a24949;
-    border: none;
-    border-radius: 6px;
-
-    color: white;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.btn-login:hover {
-    background: #2066aa;
-}
-
-.btn-login:active {
-    transform: scale(0.99);
-}
+        .btn-login:active {
+            transform: scale(0.99);
+        }
 
         /* Animated scanner light overlay inside the button */
         .btn-login::after {
@@ -239,6 +233,18 @@
             100% { transform: translateX(100%) rotate(30deg); }
         }
 
+        .error-msg {
+            display: none;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border-radius: 6px;
+            background: rgba(229, 72, 77, 0.2);
+            border: 1px solid var(--red-emergency);
+            color: #ff9b9e;
+            font-size: 12px;
+            text-align: center;
+        }
+
         /* Footer Info inside card */
         .card-footer {
             margin-top: 25px;
@@ -262,7 +268,7 @@
             MetroFlow Priority
         </div>
         <div class="system-status">
-            SYSTEM STATUS: <span style="color: #00fe26;">ONLINE</span> | GPS NODE ACTIVE
+            BACKEND STATUS: <span id="backend-status" style="color: #ffc107;">CHECKING...</span> | GPS NODE ACTIVE
         </div>
     </div>
 
@@ -290,40 +296,89 @@
                 <label>Access Key / Password</label>
                 <input type="password" id="accessKey" placeholder="••••••••••••" required value="masterpass123">
             </div>
+
             <div class="forgot-password">
-                <a href="#" onclick="forgotPassword(event)">
-                forgot password??
-                 </a>
-                 </div>
- 
+                <a href="#" onclick="forgotPassword(event)">forgot password??</a>
+            </div>
+
             <button type="submit" class="btn-login">
-                Sign in 
+                Sign in
             </button>
+
+            <div id="login-error" class="error-msg"></div>
         </form>
 
         <div class="card-footer">
-            Authorized personeel only.
+            Authorized personnel only.
         </div>
     </div>
 
-    <!-- Background Simulation Script -->
-     <script>
-   function forgotPassword(event) {
-    event.preventDefault();
+    <!-- Backend Connection & Canvas Simulation Script -->
+    <script>
+        const API_BASE = "http://127.0.0.1:8080";
 
-    alert("Please contact your system administrator to reset your password.");
-}
+        function forgotPassword(event) {
+            event.preventDefault();
+            alert("Please contact your system administrator to reset your password.");
+        }
 
-        // Redirect Logic: Navigates to your portal.html on submission
-        function handleLogin(event) {
+        // Check if server.py backend is running on 127.0.0.1:8080
+        async function checkBackendStatus() {
+            const statusSpan = document.getElementById("backend-status");
+            try {
+                const res = await fetch(`${API_BASE}/api/state`);
+                if (res.ok) {
+                    statusSpan.innerText = "ONLINE";
+                    statusSpan.style.color = "#00fe26";
+                }
+            } catch (err) {
+                statusSpan.innerText = "OFFLINE (Run python server.py)";
+                statusSpan.style.color = "#ff6b6b";
+            }
+        }
+        checkBackendStatus();
+
+        // Authenticate with Backend and Redirect to portal.html
+        async function handleLogin(event) {
             event.preventDefault();
             const btn = document.querySelector('.btn-login');
+            const errBox = document.getElementById('login-error');
+            errBox.style.display = "none";
+
+            const operatorId = document.getElementById('operatorId').value.trim();
+            const sectorSelect = document.getElementById('sectorSelect');
+            const sectorName = sectorSelect.options[sectorSelect.selectedIndex].text;
+            const accessKey = document.getElementById('accessKey').value;
+
             btn.innerHTML = "Authenticating GPS Node...";
-            btn.style.opacity = "0.7";
-            
-            setTimeout(() => {
-                window.location.href = 'portal.html';
-            }, 800);
+            btn.style.opacity = "0.75";
+
+            try {
+                const query = new URLSearchParams({
+                    operatorId: operatorId,
+                    sector: sectorName,
+                    key: accessKey
+                }).toString();
+
+                const res = await fetch(`${API_BASE}/api/login?${query}`);
+                const data = await res.json();
+
+                if (data.ok) {
+                    sessionStorage.setItem("mf_operator", operatorId);
+                    sessionStorage.setItem("mf_sector", sectorName);
+                    window.location.href = `${API_BASE}/portal.html`;
+                } else {
+                    btn.innerHTML = "Sign in";
+                    btn.style.opacity = "1";
+                    errBox.innerText = data.error || "Invalid operator credentials.";
+                    errBox.style.display = "block";
+                }
+            } catch (err) {
+                btn.innerHTML = "Sign in";
+                btn.style.opacity = "1";
+                errBox.innerText = "Cannot reach backend at http://127.0.0.1:8080. Run 'python server.py' in your terminal first.";
+                errBox.style.display = "block";
+            }
         }
 
         // --- Canvas Background Simulation: Tactical GPS Radar Sweep & Nodes ---
@@ -337,7 +392,6 @@
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
 
-        // Nodes representing ambulances & signals on a city map simulation
         const nodes = [];
         const nodeCount = 35;
         let sweepAngle = 0;
@@ -359,7 +413,6 @@
             const centerY = canvas.height / 2;
             const maxRadius = Math.max(canvas.width, canvas.height) * 0.75;
 
-            // 1. Draw Grid Lines
             ctx.strokeStyle = 'rgba(0, 242, 254, 0.04)';
             ctx.lineWidth = 1;
             const gridSize = 80;
@@ -377,7 +430,6 @@
                 ctx.stroke();
             }
 
-            // 2. Radar Concentric Rings
             ctx.strokeStyle = 'rgba(0, 242, 254, 0.08)';
             for (let r = 100; r < maxRadius; r += 150) {
                 ctx.beginPath();
@@ -385,7 +437,6 @@
                 ctx.stroke();
             }
 
-            // 3. Rotating Radar Sweep Beam
             sweepAngle += 0.008;
             ctx.save();
             ctx.translate(centerX, centerY);
@@ -400,7 +451,6 @@
             ctx.fill();
             ctx.restore();
 
-            // 4. Draw Interactive Vehicle Nodes (Green/Red Pulse Points)
             nodes.forEach(node => {
                 node.pulse += 0.03;
                 const glow = Math.sin(node.pulse) * 3 + 4;
@@ -409,18 +459,16 @@
                 ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
 
                 if (node.type === 'ambulance') {
-                    // Pulsing Red Emergency Marker
                     ctx.fillStyle = '#ff3366';
                     ctx.shadowColor = '#ff3366';
                     ctx.shadowBlur = glow * 2;
                 } else {
-                    // Cyan Network Traffic Signal Node
                     ctx.fillStyle = '#00f2fe';
                     ctx.shadowColor = '#00f2fe';
                     ctx.shadowBlur = glow;
                 }
                 ctx.fill();
-                ctx.shadowBlur = 0; // Reset
+                ctx.shadowBlur = 0;
             });
 
             requestAnimationFrame(drawSimulation);
