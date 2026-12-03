@@ -73,10 +73,10 @@ private:
 
     string ambulanceId;
     string caseId;
-    int greenLane;              // 1..4 (Only one lane GREEN; others auto-RED)
+    int greenLane;
     bool ambulanceActive;
-    int ambulanceLane;          // 1..4
-    double distanceMeters;      // 3.5m represents 350cm close radar
+    int ambulanceLane;
+    double distanceMeters;
     bool inCloseRadar350cm;
     bool alert800mActive;
     bool caseVerified;
@@ -307,11 +307,11 @@ int main() {
 
     sockaddr_in serverAddr;
     serverAddr.sin_family = AF_INET;
-    serverAddr.sin_addr.s_addr = INADDR_ANY;
+    serverAddr.sin_addr.s_addr = inet_addr("127.0.0.1");
     serverAddr.sin_port = htons(8080);
 
     if (bind(serverSocket, (SOCKADDR*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR) {
-        cerr << "Bind failed on port 8080. Close any previous instance of ambulance.exe.\n";
+        cerr << "Bind failed on 127.0.0.1:8080.\n";
         closesocket(serverSocket);
         WSACleanup();
         return 1;
@@ -327,8 +327,8 @@ int main() {
     JunctionBackend backend;
 
     cout << "==========================================================\n";
-    cout << " MetroFlow C++ Backend Server Running on Port 8080\n";
-    cout << " Open Login Page in Browser: http://localhost:8080\n";
+    cout << " MetroFlow C++ Backend Server Running on 127.0.0.1:8080\n";
+    cout << " Open Login Page: http://127.0.0.1:8080\n";
     cout << "==========================================================\n\n";
 
     while (true) {
@@ -355,12 +355,11 @@ int main() {
                     query = fullTarget.substr(qPos + 1);
                 }
 
-                // Serve login.html as the default root entry page
-                if (path == "/" || path == "/login.html") {
-                    string html = readFileContent("login.html");
+                if (path == "/" || path == "/index.html") {
+                    string html = readFileContent("index.html");
                     if (html.empty()) {
                         sendHttpResponse(clientSocket, "404 Not Found", "text/html",
-                            "<h2>login.html not found next to ambulance.exe</h2>");
+                            "<h2>index.html not found in current folder</h2>");
                     } else {
                         sendHttpResponse(clientSocket, "200 OK", "text/html", html);
                     }
@@ -369,7 +368,7 @@ int main() {
                     string html = readFileContent("portal.html");
                     if (html.empty()) {
                         sendHttpResponse(clientSocket, "404 Not Found", "text/html",
-                            "<h2>portal.html not found next to ambulance.exe</h2>");
+                            "<h2>portal.html not found in current folder</h2>");
                     } else {
                         sendHttpResponse(clientSocket, "200 OK", "text/html", html);
                     }

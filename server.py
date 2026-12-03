@@ -157,6 +157,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", f"{content_type}; charset=UTF-8")
         self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
@@ -164,6 +165,9 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
         pass
+
+    def do_OPTIONS(self):
+        self._send(200, "text/plain", "")
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -173,7 +177,7 @@ class RequestHandler(BaseHTTPRequestHandler):
 
         base_dir = os.path.dirname(os.path.abspath(__file__))
 
-        if path in ("/", "/index.html", "/login.html"):
+        if path in ("/", "/index.html"):
             file_path = os.path.join(base_dir, "index.html")
             if os.path.exists(file_path):
                 with open(file_path, "r", encoding="utf-8") as f:

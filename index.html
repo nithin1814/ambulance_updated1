@@ -33,7 +33,6 @@
             align-items: center;
         }
 
-        /* Fullscreen Animated Canvas Simulation */
         #radar-canvas {
             position: absolute;
             top: 0;
@@ -44,7 +43,6 @@
             opacity: 0.7;
         }
 
-        /* Top Header Navigation Overlay */
         .top-bar {
             position: absolute;
             top: 0;
@@ -89,13 +87,12 @@
             font-size: 13px;
             color: var(--text-secondary);
             font-family: 'Courier New', monospace;
-            background: rgba(0, 0, 0, 0.4);
+            background: rgba(0, 0, 0, 0.45);
             padding: 6px 14px;
             border-radius: 20px;
-            border: 1px solid rgba(0, 242, 254, 0.2);
+            border: 1px solid rgba(0, 242, 254, 0.25);
         }
 
-        /* Central Glassmorphism Login Container */
         .login-card {
             position: relative;
             z-index: 10;
@@ -105,7 +102,7 @@
             border-radius: 10px;
             padding: 38px 34px;
             border: 1px solid #2c3b50;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
             animation: fadeIn 0.5s ease-out;
         }
 
@@ -129,7 +126,6 @@
             margin-bottom: 30px;
         }
 
-        /* Interactive Form Elements */
         .input-group {
             margin-bottom: 22px;
             position: relative;
@@ -160,7 +156,7 @@
         .input-group input:focus,
         .input-group select:focus {
             border-color: #3695db;
-            box-shadow: 0 0 0 2px rgba(54,149,219,0.15);
+            box-shadow: 0 0 0 2px rgba(54, 149, 219, 0.15);
             background: #101c2c;
         }
 
@@ -183,7 +179,6 @@
             text-decoration: underline;
         }
 
-        /* Modern Submit Button */
         .btn-login {
             position: relative;
             overflow: hidden;
@@ -209,7 +204,6 @@
             transform: scale(0.99);
         }
 
-        /* Animated scanner light overlay inside the button */
         .btn-login::after {
             content: '';
             position: absolute;
@@ -245,7 +239,6 @@
             text-align: center;
         }
 
-        /* Footer Info inside card */
         .card-footer {
             margin-top: 25px;
             text-align: center;
@@ -258,10 +251,8 @@
 </head>
 <body>
 
-    <!-- Animated Simulation Canvas (Radar Sweep & Network Nodes) -->
     <canvas id="radar-canvas"></canvas>
 
-    <!-- Header Overlay -->
     <div class="top-bar">
         <div class="brand">
             <div class="beacon-icon"></div>
@@ -272,7 +263,6 @@
         </div>
     </div>
 
-    <!-- Login Box Container -->
     <div class="login-card">
         <h2>OPERATOR LOGIN</h2>
         <p class="subtitle">Ambulance Emergency Clearance System</p>
@@ -313,7 +303,6 @@
         </div>
     </div>
 
-    <!-- Backend Connection & Canvas Simulation Script -->
     <script>
         const API_BASE = "http://127.0.0.1:8080";
 
@@ -322,7 +311,6 @@
             alert("Please contact your system administrator to reset your password.");
         }
 
-        // Check if server.py backend is running on 127.0.0.1:8080
         async function checkBackendStatus() {
             const statusSpan = document.getElementById("backend-status");
             try {
@@ -337,8 +325,8 @@
             }
         }
         checkBackendStatus();
+        setInterval(checkBackendStatus, 2000);
 
-        // Authenticate with Backend and Redirect to portal.html
         async function handleLogin(event) {
             event.preventDefault();
             const btn = document.querySelector('.btn-login');
@@ -381,7 +369,6 @@
             }
         }
 
-        // --- Canvas Background Simulation: Tactical GPS Radar Sweep & Nodes ---
         const canvas = document.getElementById('radar-canvas');
         const ctx = canvas.getContext('2d');
 

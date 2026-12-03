@@ -67,8 +67,8 @@
             text-transform: uppercase;
             letter-spacing: 2px;
             background: linear-gradient(to right, #ffffff, var(--cyan-primary));
-            background-clip: text;
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
@@ -163,7 +163,6 @@
         }
         .btn-logout:hover { background: var(--red-signal); color: #fff; }
 
-        /* 800m Global Alert Banner */
         #alert-banner-800m {
             display: none;
             background: linear-gradient(90deg, rgba(220, 53, 69, 0.94), rgba(185, 28, 28, 0.96));
@@ -546,7 +545,7 @@
             <div class="dashboard-panel">
                 <h3>Next Junction Station Master Dispatch Alert</h3>
                 <p style="font-size: 13px; color: var(--text-secondary); margin-top: 0;">
-                    Forward pre-clearance alert via C++ backend to the downstream junction along the ambulance's intended route.
+                    Forward pre-clearance alert to the downstream junction along the ambulance's intended route.
                 </p>
                 <div class="next-junction-grid">
                     <div class="form-group">
@@ -630,9 +629,9 @@
         <!-- DASHBOARD 3: SAMPLE TEST -->
         <section id="view-test" class="dashboard-view">
             <div class="dashboard-panel">
-                <h3>Sample Test — C++ Radar Sensor Simulator</h3>
+                <h3>Sample Test — Radar Sensor Simulator</h3>
                 <p style="font-size: 13px; color: var(--text-secondary); margin-top: 0; margin-bottom: 18px;">
-                    Sends simulated radar readings directly to the C++ backend. Triggering <strong>800 m</strong> sends an on-screen alert and verification request; reaching <strong>350 cm</strong> triggers the close-range radar beep.
+                    Sends simulated radar readings directly to the backend. Triggering <strong>800 m</strong> sends an on-screen alert and verification request; reaching <strong>350 cm</strong> triggers the close-range radar beep.
                 </p>
 
                 <div class="test-controls-grid">
@@ -658,7 +657,7 @@
 
                 <div style="margin-top: 18px; padding: 14px; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid var(--border-subtle);">
                     <div style="display: flex; justify-content: space-between; font-size: 13px;">
-                        <span>Live C++ Backend Telemetry:</span>
+                        <span>Live Backend Telemetry:</span>
                         <strong id="test-live-readout" style="color: var(--cyan-primary);">1200 m (Idle)</strong>
                     </div>
                 </div>
@@ -680,9 +679,9 @@
             </div>
         </section>
 
-        <!-- Persistent Right Panel: C++ Backend Event Log -->
+        <!-- Persistent Right Panel: Backend Event Log -->
         <aside class="dashboard-panel">
-            <h3>C++ Backend Event Log</h3>
+            <h3>Priority Event Log</h3>
             <div id="sys-log" class="sys-log"></div>
         </aside>
 
@@ -700,7 +699,6 @@
         let lastBeepState = false;
         let autoTimer = null;
 
-        // Web Audio API Beep Generator (350 cm Radar)
         let audioCtx = null;
 
         function getAudioContext() {
@@ -750,10 +748,9 @@
                 await fetch(`${API_BASE}/api/logout`);
             } catch (e) {}
             sessionStorage.clear();
-            window.location.href = `${API_BASE}/login.html`;
+            window.location.href = `${API_BASE}/index.html`;
         }
 
-        // Backend HTTP Bridge
         async function fetchBackendState() {
             try {
                 const res = await fetch(`${API_BASE}/api/state`);
@@ -781,7 +778,7 @@
                 syncUIWithBackend(data);
             } catch (err) {
                 setConnectionStatus(false);
-                alert("Cannot reach C++ backend on http://localhost:8080. Please run ambulance.exe first.");
+                alert("Cannot reach backend on http://127.0.0.1:8080. Please run 'python server.py' in your terminal first.");
             }
         }
 
@@ -790,28 +787,25 @@
             const txt = document.getElementById("backend-status-text");
             if (isOnline) {
                 dot.className = "status-dot connected";
-                txt.innerText = "C++ Online";
+                txt.innerText = "Backend Online";
                 txt.style.color = "#7dff9b";
             } else {
                 dot.className = "status-dot offline";
-                txt.innerText = "C++ Offline";
+                txt.innerText = "Backend Offline";
                 txt.style.color = "#ff6b6b";
             }
         }
 
         function syncUIWithBackend(data) {
-            // Update logged-in operator & sector badge
             const opName = sessionStorage.getItem("mf_operator") || data.operatorId;
             const opSector = sessionStorage.getItem("mf_sector") || data.zoneSector;
             document.getElementById("operator-display").innerText = `${opName} | ${opSector}`;
 
-            // Trigger 350cm radar beep on transition to close radar
             if (data.inCloseRadar350cm && !lastBeepState) {
                 playRadarBeep(3);
             }
             lastBeepState = data.inCloseRadar350cm;
 
-            // 1. Update 4-Lane Signals (Dashboard 1)
             for (let lane = 1; lane <= 4; lane++) {
                 const card = document.getElementById(`lane-card-${lane}`);
                 const redBulb = document.getElementById(`bulb-red-${lane}`);
@@ -873,7 +867,6 @@
                 document.getElementById("next-junction-feedback").innerText = "";
             }
 
-            // 2. Global 800m Alert Banner
             const globalBanner = document.getElementById("alert-banner-800m");
             if (data.alert800mActive) {
                 globalBanner.classList.add("active");
@@ -884,7 +877,6 @@
                 globalBanner.classList.remove("active");
             }
 
-            // 3. Dashboard 2: Details & Verification
             document.getElementById("det-amb-id").innerText = data.ambulanceId;
             document.getElementById("det-case-id").innerText = data.caseId;
             document.getElementById("det-lane").innerText = data.ambulanceActive ? laneNames[data.ambulanceLane] : "None Detected";
@@ -933,14 +925,12 @@
                 }
             }
 
-            // 4. Dashboard 3: Sample Test Readout
             document.getElementById("test-live-readout").innerText = !data.ambulanceActive
                 ? "1200 m (Idle)"
                 : (data.inCloseRadar350cm
                     ? `350 cm (CLOSE RADAR) — ${laneNames[data.ambulanceLane]}`
                     : `${data.distanceMeters} m — ${laneNames[data.ambulanceLane]}`);
 
-            // 5. Event Log
             const logBox = document.getElementById("sys-log");
             logBox.innerHTML = data.logs.map(item => {
                 const cls = item.level === "alert" ? "log-alert" : (item.level === "warn" ? "log-warn" : "");
